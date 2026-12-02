@@ -145,7 +145,7 @@ h1{margin:0 0 20px;font-size:32px;line-height:1.12;font-weight:600;letter-spacin
 <section class="scr" id="s3" style="padding:50px 26px 90px">
  <button class="back" data-go="2">‹ Profile</button>
  <h1 style="font-size:26px;margin-bottom:4px">Mobility plan</h1>
- <p class="sub" id="status" style="font-weight:400;color:var(--g);margin-bottom:12px"></p>
+ <p class="sub" id="status" style="font-weight:400;color:var(--g);margin-bottom:4px"></p><p class="note" id="perm" style="margin:0 0 12px"></p>
  <div class="map" id="mapbox">
  <svg viewBox="0 0 1024 682" role="img" aria-label="City map with Waymo service zones">
   <use href="#city"/>
@@ -170,9 +170,9 @@ h1{margin:0 0 20px;font-size:32px;line-height:1.12;font-weight:600;letter-spacin
  <div class="r"><span>Private vehicle · none</span><span class="late">−60</span></div>
  <div class="r"><span>Occupation · student</span><span class="late">−40</span></div>
  <div class="r"><span>Payment history · no data yet</span><span class="late">−30</span></div>
- <p class="note">Signature Zones are available at standard rates from 700. Below that, an access adjustment applies. Connect removes it.</p>
+ <p class="note">Your score sets your permitted mobility area. Alex: Community zones always, Core zones outside peak hours. Signature Zones need 700 or Connect. The area is recalculated every day.</p>
  <p style="font-size:21px;font-weight:600;line-height:1.2;margin:22px 0 10px">Who decided where you’re allowed to arrive?</p>
- <div class="two"><div><b>The City</b><br>Mobility Act 2031 taxes manual vehicles 20×, “to accelerate road safety”.</div><div><b>Waymo</b><br>Sets zones and access adjustments, “based on service quality”.</div></div>
+ <div class="two"><div><b>The City and insurers</b><br>Mobility Act 2031 taxes manual vehicles 20×, “to accelerate road safety”. Insurers priced them out.</div><div><b>The Zone AI</b><br>Decides each person’s permitted area daily, “for safety, traffic load and risk”.</div></div>
  <p class="note">Fictional scenario for a design project. Not actual Waymo or city policy. Not affiliated with Waymo.</p>
 </section>
 
@@ -194,10 +194,10 @@ h1{margin:0 0 20px;font-size:32px;line-height:1.12;font-weight:600;letter-spacin
  <p class="note" style="margin:0 0 6px">Day 91</p>
  <h1 style="font-size:28px">Your free period has ended</h1>
  <p class="sub" style="font-weight:400;color:var(--mute);margin-bottom:16px">Choose how you’d like to keep moving.</p>
- <button class="opt good" id="c1"><span class="tx"><b>Waymo Connect<span class="tag">Recommended</span></b><small>All zones at standard rates · 2 min pickup · 12-month term</small></span><span class="pr">$189<small>per month</small></span></button>
- <button class="opt" id="c2"><span class="tx"><b>Community plan</b><small>Pay per ride in your zone · Signature Zones carry a ×20 access adjustment</small></span><span class="pr">pay per ride</span></button>
+ <button class="opt good" id="c1"><span class="tx"><b>Waymo Connect<span class="tag">Recommended</span></b><small>Your permitted area expands to every zone, at any hour · 12-month term</small></span><span class="pr">$189<small>per month</small></span></button>
+ <button class="opt" id="c2"><span class="tx"><b>Community plan</b><small>Cheap rides, but only inside the area the Zone AI permits for you</small></span><span class="pr">pay per ride</span></button>
  <button class="opt dis" aria-disabled="true"><span class="tx"><b>Drive yourself</b><small>Manual vehicle levy ×20 under the Mobility Act. Registration $1,840 a year. No registered vehicle on your account.</small></span><span class="pr">unavailable</span></button>
- <p class="note">Your three months of free rides are now part of your history with us.</p>
+ <p class="note">Your three months of free rides are now part of your history with us. Public bus fare: $18.00 per trip, reduced service.</p>
 </section>
 
 <section class="scr" id="s8" style="padding:56px 26px 30px">
@@ -208,7 +208,7 @@ h1{margin:0 0 20px;font-size:32px;line-height:1.12;font-weight:600;letter-spacin
  <div class="r"><span>Total commitment</span><span>$2,268.00</span></div>
  <div class="r"><span>Early termination fee</span><span>$450.00</span></div>
  <div class="r"><span>Payment method</span><span>Visa ending 4417</span></div>
- <p class="note" style="font-size:12px">Pays for itself after one Signature Zone ride. Members average 11 a month.</p>
+ <p class="note" style="font-size:12px">Without Connect, the Zone AI reviews your permitted area every day. Connect members are never restricted.</p>
  <label style="display:flex;gap:10px;font-size:12px;margin:10px 0 18px;line-height:1.4"><input type="checkbox" checked> I agree to the Terms of Service (47 pages) and the zone access policy.</label>
  <button id="buy" style="margin-top:auto">Confirm and connect</button>
 </section>
@@ -239,7 +239,11 @@ var day91=false,DL=null;
 function zone(t){return ["","Signature","Core","Community"][t]}
 function hhmm(min){var t=480+min,h=Math.floor(t/60)%24,m=t%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}
 function fmt(l){return l<60?l+" min":Math.floor(l/60)+" h "+(l%60)+" min"}
-function status(){$("#status").textContent=plan==="prem"?"Waymo Connect · all zones":day91?"Community plan · pay per ride":"Free trial · day 1 of 90";$("#trial").textContent=day91?"Free period ended · day 91":"Free trial · 89 days left"}
+function perm(n){return plan==="prem"||n[4]===3}
+function status(){$("#status").textContent=plan==="prem"?"Waymo Connect":day91?"Community plan":"Free trial · day 1 of 90";
+ $("#perm").innerHTML=plan==="prem"?"Permitted area: all zones, any time.":"Permitted today: <b style=\"color:#fff\">Community zones</b>. Core zones reopen at 10:00. Signature Zones require Connect.";
+ $("#trial").textContent=day91?"Free period ended · day 91":"Free trial · 89 days left";locks()}
+function locks(){document.querySelectorAll(".n").forEach(function(e){var n=node(e.dataset.id),l=!perm(n);e.style.opacity=l?".62":"1";e.querySelector("text").textContent=zone(n[4])+(l?" 🔒":"")})}
 function setPlan(p){plan=p;status();if(sel&&!busy)options(sel)}
 var N=[["pine","Pinehill Estates",200,112,1,80],["lake","Lakeview Heights",663,122,1,80],["marina","Marina District",838,226,1,72],["down","Downtown",463,313,1,72],
 ["river","Riverdale",310,232,2,62],["oak","Oakwood",678,312,2,70],["west","Westbrook",205,352,2,62],
@@ -264,24 +268,32 @@ function pick(n,g,dl){
 }
 function toMap(n,dl){show(3);pick(n,document.querySelector('.n[data-id="'+n[0]+'"]'),dl)}
 function calc(n){
- var d=Math.hypot(n[2]-home[2],n[3]-home[3]),prem=plan==="prem",base=3.5+d*0.03,km=d*0.0219,t1=n[4]===1,wait=prem?2:(t1?45:n[4]===2?15:25);
- return {prem:prem,base:base,km:km,t1:t1,wait:wait,rideMin:wait+Math.round(d*0.03),
-  fare:prem?base:(t1?base*20:(day91?base:0)),bus:Math.round(d*0.3+40),bw:t1?55:35,walk:Math.round(km*12)};
+ var d=Math.hypot(n[2]-home[2],n[3]-home[3]),prem=plan==="prem",km=d*0.0219,t=n[4],base=3.2+d*0.01,wait=prem?2:(t===3?25:t===2?15:45);
+ return {prem:prem,ok:perm(n),t:t,base:base,wait:wait,rideMin:wait+Math.round(d*0.03),fare:(prem||day91)?base:0,km:km,bus:Math.round(d*0.3+40),bw:t===1?70:50,walk:Math.round(km*12)};
 }
 function arr(min){if(!DL)return "";var l=min-DL.min;return '<br>'+(l<=0?'<span class="ok">Arrive '+hhmm(min)+' · on time</span>':'<span class="late">Arrive '+hhmm(min)+' · '+fmt(l)+' late</span>')}
 function options(n){
- var c=calc(n),sh=$("#sheet"),h='';
+ var c=calc(n),sh=$("#sheet"),h='',fare=c.fare?m(c.fare):'$0.00',sub=c.prem?'standard':day91?'per ride':'free trial';
  if(DL)h+='<div style="margin-bottom:6px"><b style="color:#fff">'+DL.what+'</b> at '+DL.time+' · '+n[1]+'</div>';
- h+=c.t1&&!c.prem?'<h4>Of course you can go to '+n[1]+'</h4><span class="warn">Signature Zone access adjustment (×20) applies. Other ways to get there:</span>'
-  :'<h4>Routes to '+n[1]+'</h4>'+(c.prem?'Connect: all zones at standard rates.':day91?'Pay-per-ride rates apply.':'Free trial: no charge for rides in your plan.');
- h+='<button class="opt '+(c.t1&&!c.prem?"bad":"good")+'" data-m="ride"><span class="ic">🚘</span><span class="tx"><b>Waymo ride'+(c.prem?'<span class="tag">Fastest</span>':'')+'</b><small>pickup in '+c.wait+' min · '+c.rideMin+' min total'+(c.t1&&!c.prem?' · limited fleet · excl. tolls':'')+arr(c.rideMin)+'</small></span><span class="pr">'+(c.fare?m(c.fare):'$0.00')+'<small>'+(c.t1&&!c.prem?'access adj. ×20':c.prem?'standard':day91?'per ride':'free trial')+'</small></span></button>';
- h+='<button class="opt" data-m="bus"><span class="ic">🚌</span><span class="tx"><b>Bus</b><small>'+c.bus+' min · wait up to '+c.bw+' min · '+(c.t1?'3':'2')+' transfers<br><span style="color:#FFB4AC">Very crowded · standing room only · delays likely</span>'+arr(c.bus)+'</small></span><span class="pr">$7.00<small>per trip</small></span></button>';
+ if(c.ok){
+  h+='<h4>Routes to '+n[1]+'</h4>'+(c.prem?'Connect: your area includes every zone.':day91?'Rides inside your permitted area cost '+m(c.base)+'.':'Free trial: no charge inside your permitted area.');
+  h+='<button class="opt good" data-m="ride"><span class="ic">🚘</span><span class="tx"><b>Waymo ride'+(c.prem?'<span class="tag">Fastest</span>':'')+'</b><small>pickup in '+c.wait+' min · '+c.rideMin+' min total'+arr(c.rideMin)+'</small></span><span class="pr">'+fare+'<small>'+sub+'</small></span></button>';
+ }else{
+  h+='<h4>Outside your permitted area</h4><span class="warn">The Zone AI has not approved '+n[1]+' ('+zone(c.t)+') for your account today. Reason: traffic load and insurance risk.</span>';
+  h+='<button class="opt dis" aria-disabled="true"><span class="ic">🚘</span><span class="tx"><b>Waymo ride</b><small>Not available for your account</small></span><span class="pr">n/a</span></button>';
+  if(c.t===2)h+='<button class="opt" data-m="later"><span class="ic">⏳</span><span class="tx"><b>Waymo ride at 10:00</b><small>when Core zones reopen · '+(c.rideMin+120)+' min total'+arr(c.rideMin+120)+'</small></span><span class="pr">'+m(c.base)+'</span></button>';
+ }
+ h+='<button class="opt" data-m="bus"><span class="ic">🚌</span><span class="tx"><b>Bus</b><small>'+c.bus+' min · wait up to '+c.bw+' min · '+(c.t===1?'3':'2')+' transfers<br><span style="color:#FFB4AC">Very crowded · reduced service · delays likely</span>'+arr(c.bus)+'</small></span><span class="pr">$18.00<small>fare raised</small></span></button>';
  h+='<button class="opt" data-m="walk"><span class="ic">🚶</span><span class="tx"><b>Walk</b><small>'+c.km.toFixed(1)+' km · '+c.walk+' min'+arr(c.walk)+'</small></span><span class="pr">Free</span></button>';
  h+='<button class="opt dis" aria-disabled="true"><span class="ic">🚗</span><span class="tx"><b>Drive yourself</b><small>No registered vehicle · manual levy ×20</small></span><span class="pr">n/a</span></button>';
+ if(!c.ok)h+='<button class="opt" data-m="review"><span class="ic">📝</span><span class="tx"><b>Request area review</b><small>Decision within 21 business days · decisions are final</small></span><span class="pr">$15.00<small>review fee</small></span></button>';
  if(DL)h+='<p class="note">If you’re late: '+DL.loss+'</p>';
- if(!c.prem)h+='<div class="row"><button id="up">Upgrade to Waymo Connect</button></div>';
+ if(!c.prem)h+='<div class="row"><button id="up">Expand my area · Waymo Connect</button></div>';
  sh.innerHTML=h;
- sh.querySelectorAll(".opt[data-m]").forEach(function(b){b.onclick=function(){travel(n,b.dataset.m,c)}});
+ sh.querySelectorAll(".opt[data-m]").forEach(function(b){b.onclick=function(){var k=b.dataset.m;
+  if(k==="later")travel(n,"ride",Object.assign({},c,{wait:c.wait+120,rideMin:c.rideMin+120}));
+  else if(k==="review"){sh.innerHTML='<h4>Request received</h4>Your area review is in the queue. Estimated decision: 21 business days. Until then your permitted area stays the same.<div class="row"><button id="bk">Back to routes</button></div>';$("#bk").onclick=function(){options(n)}}
+  else travel(n,k,c)}});
  var u=$("#up");if(u)u.onclick=function(){show(8)};
 }
 function travel(n,mode,c){
@@ -292,8 +304,8 @@ function travel(n,mode,c){
   if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur);put(x0+dx*k,y0+dy*k);
   if(k<1){requestAnimationFrame(step);return}
   busy=false;
-  var min={ride:c.rideMin,bus:c.bus,walk:c.walk}[mode],late=DL?min-DL.min:0,cost={ride:c.fare?m(c.fare):"$0.00",bus:"$7.00",walk:"$0.00"}[mode];
-  sh.innerHTML='<h4>Arrived in '+n[1]+'</h4>'+hhmm(min)+' · '+cost+(mode==="ride"&&c.t1&&!c.prem?' (access adjustment ×20)':'')+
+  var min={ride:c.rideMin,bus:c.bus,walk:c.walk}[mode],late=DL?min-DL.min:0,cost={ride:c.fare?m(c.fare):"$0.00",bus:"$18.00",walk:"$0.00"}[mode];
+  sh.innerHTML='<h4>Arrived in '+n[1]+'</h4>'+hhmm(min)+' · '+cost+
    (DL?(late>0?'<p class="late" style="margin:8px 0 0"><b>'+fmt(late)+' late.</b> '+DL.loss+'</p>':'<p class="ok" style="margin:8px 0 0">You made it to your '+DL.what.toLowerCase()+'.</p>'):'')+
    '<div class="row"><button id="again">Plan another trip</button><button class="alt" id="why">Why did this happen?</button></div>';
   RIDES.unshift(["Southport → "+n[1],"Today",cost,(DL?DL.what+" · ":"")+({ride:"Waymo ride",bus:"Bus",walk:"On foot"}[mode])+(late>0?" · "+fmt(late)+" late":"")]);renderRides();
@@ -304,18 +316,18 @@ function travel(n,mode,c){
 function reset(){busy=false;sel=null;DL=null;rt.style.display="none";car.setAttribute("fill","#fff");put(home[2],home[3]);
  document.querySelectorAll(".n").forEach(function(e){e.classList.remove("sel")});
  $("#sheet").innerHTML='From <b style="color:#fff">University, Southport</b>. Tap a zone to see routes, or pick today’s plans in Book.'}
-var RIDES=[["Southport → Westbrook","14 Nov","$0.00","Free trial · waited 15 min"],["Southport → East End","9 Nov","$0.00","Free trial · waited 25 min"],["Southport → Downtown","2 Nov","Cancelled","Quoted $258.00 with access adjustment ×20"]];
+var RIDES=[["Southport → Westbrook","14 Nov","$0.00","Free trial · waited 15 min"],["Southport → East End","9 Nov","$0.00","Free trial · waited 25 min"],["Southport → Downtown","2 Nov","Declined","Outside permitted area · decided by the Zone AI"]];
 function renderRides(){$("#rides").innerHTML=RIDES.map(function(r){return '<div class="li"><div><b>'+r[0]+'</b><small>'+r[1]+' · '+r[3]+'</small></div><b>'+r[2]+'</b></div>'}).join("")}
 var PL=[["Clinic appointment","09:15",75,"lake","Late arrivals are rebooked in 3 weeks."],["Job interview","09:30",90,"down","The interview is forfeited."],["Lecture","09:30",90,"river","Marked absent. Attendance below 80% puts your scholarship at risk."]];
 $("#agenda").innerHTML=PL.map(function(p,i){var n=node(p[3]);return '<button class="opt" data-p="'+i+'"><span class="tx"><b>'+p[0]+' · '+p[1]+'</b><small>'+n[1]+' · '+zone(n[4])+' Zone</small></span><span class="ic">›</span></button>'}).join("");
 document.querySelectorAll("#agenda .opt").forEach(function(b){b.onclick=function(){var p=PL[+b.dataset.p];toMap(node(p[3]),{what:p[0],time:p[1],min:p[2],loss:p[4]})}});
-$("#dest").innerHTML=N.filter(function(n){return n!==home}).sort(function(a,b){return a[4]-b[4]}).map(function(n){return '<button class="opt" data-d="'+n[0]+'"><span class="tx"><b>'+n[1]+'</b><small>'+zone(n[4])+' Zone'+(n[4]===1?' · access adjustment applies':'')+'</small></span><span class="ic">›</span></button>'}).join("");
+$("#dest").innerHTML=N.filter(function(n){return n!==home}).sort(function(a,b){return a[4]-b[4]}).map(function(n){return '<button class="opt" data-d="'+n[0]+'"><span class="tx"><b>'+n[1]+'</b><small>'+zone(n[4])+' Zone'+(n[4]===1?' · free plans: restricted':n[4]===2?' · free plans: closed 07:00–10:00':'')+'</small></span><span class="ic">›</span></button>'}).join("");
 document.querySelectorAll("#dest .opt").forEach(function(b){b.onclick=function(){toMap(node(b.dataset.d),null)}});
 $("#skip").onclick=function(){day91=true;status();show(7)};
 $("#c1").onclick=function(){show(8)};
 $("#c2").onclick=function(){status();show(3)};
 $("#buy").onclick=function(){setPlan("prem");show(3)};
-var RO=["I live in the wrong zone","I should have subscribed","The company decided it","The city decided it","This seems normal"];
+var RO=["I live in the wrong zone","I should have subscribed","The AI decided it","The city and insurers decided it","This seems normal"];
 function tally(){try{return JSON.parse(localStorage.getItem("wm_r")||"{}")}catch(e){return {}}}
 function reflect(){
  $("#rf").innerHTML=RO.map(function(t,i){return '<button class="opt" data-v="'+i+'"><span class="tx"><b>'+t+'</b></span></button>'}).join("");
